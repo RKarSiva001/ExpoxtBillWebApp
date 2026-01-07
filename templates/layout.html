@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">🌿 EcoShip Manager</div>
+        <div>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('home') }}">Dashboard</a>
+                <a href="{{ url_for('create_bill') }}">Create Bill</a>
+                <a href="{{ url_for('view_bills') }}">Register</a>
+                <a href="{{ url_for('logout') }}" style="background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div style="background: #fff3cd; color: #856404; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ffeeba;">
+              {% for message in messages %}
+                <p style="margin: 0;">{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+<footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>🌿 EcoShip Manager</h3>
+                <p>Streamlining global logistics with efficient, paperless solutions.</p>
+                <p>&copy; 2025 Export Shipping Manager</p>
+            </div>
+
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="{{ url_for('home') }}">Dashboard</a><br>
+                <a href="{{ url_for('create_bill') }}">New Shipment</a><br>
+                <a href="{{ url_for('view_bills') }}">Register</a>
+            </div>
+
+            <div class="footer-section">
+                <h4>Support</h4>
+                <p>📧 support@ecoship.com</p>
+                <p>📞 +91 98765 43210</p>
+                <p>📍 Chennai, India</p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            Designed for High Efficiency Logistics | v1.0
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

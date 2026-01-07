@@ -1,0 +1,162 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2 class="main-heading" style="color: var(--primary-color);">Create New Shipping Bill</h2>
+
+<form action="{{ url_for('submit_bill') }}" method="POST">
+    
+    <div class="form-grid">
+        <div class="form-group">
+            <label>SB Number</label>
+            <input type="text" name="sb_number" required placeholder="e.g. 1234567">
+        </div>
+        <div class="form-group">
+            <label>SB Date</label>
+            <input type="date" name="sb_date" id="datePicker" required>
+        </div>
+        <div class="form-group">
+            <label>Exporter Name</label>
+            <input type="text" name="exporter_name" required>
+        </div>
+        <div class="form-group">
+            <label>IEC Code</label>
+            <input type="text" name="iec_code">
+        </div>
+        <div class="form-group">
+            <label>Consignee Name</label>
+            <input type="text" name="consignee_name">
+        </div>
+        <div class="form-group">
+            <label>Port of Loading</label>
+            <input type="text" name="port_of_loading">
+        </div>
+        <div class="form-group">
+            <label>Port of Discharge</label>
+            <input type="text" name="port_of_discharge">
+        </div>
+        <div class="form-group">
+            <label>Invoice Number</label>
+            <input type="text" name="invoice_number">
+        </div>
+        <div class="form-group">
+            <label>Currency</label>
+            <select name="currency">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="INR">INR</option>
+            </select>
+        </div>
+    </div>
+
+    <h3>Product Details</h3>
+    <table id="itemsTable">
+        <thead>
+            <tr>
+                <th>HS Code</th>
+                <th>Product Name</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><input type="text" name="hs_code[]" required></td>
+                <td><input type="text" name="product_name[]" required></td>
+                
+                <td><input type="number" step="0.01" name="quantity[]" class="qty" required></td>
+                <td><input type="number" step="0.01" name="unit_price[]" class="price" required></td>
+                
+                <td>
+                    <input type="number" step="0.01" name="total_amount[]" class="total" required readonly tabindex="-1"
+                           style="background-color: #eee; cursor: not-allowed;">
+                </td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr style="background-color: #f1f8e9; font-weight: bold;">
+                <td colspan="4" style="text-align: right; padding-right: 15px;">Grand Total:</td>
+                <td>
+                    <input type="number" id="grandTotal" name="total_fob_value" readonly 
+                           style="background: transparent; border: none; font-weight: bold; color: var(--primary-color);">
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    
+    <div style="margin-top: 10px;">
+        <button type="button" class="btn" style="background:#7f8c8d" onclick="addItem()">+ Add Item</button>
+    </div>
+
+    <div style="text-align: right; margin-top: 20px;">
+        <button type="submit" class="btn" id="btn-save">Save Shipping Bill &rarr;</button>
+    </div>
+
+</form>
+
+<script>
+    // 1. Listen for typing events on the TABLE (Event Delegation)
+    document.getElementById('itemsTable').addEventListener('input', function(e) {
+        // Check if the element typed in is Quantity or Price
+        if (e.target.name === 'quantity[]' || e.target.name === 'unit_price[]') {
+            calculateRow(e.target);
+            calculateGrandTotal();
+        }
+    });
+
+    // 2. Calculate the total for ONE specific row
+    function calculateRow(inputElement) {
+        // Find the specific row (tr) where the user is typing
+        var row = inputElement.closest('tr');
+        
+        // Find inputs specifically inside THIS row
+        var qtyInput = row.querySelector('input[name="quantity[]"]');
+        var priceInput = row.querySelector('input[name="unit_price[]"]');
+        var totalInput = row.querySelector('input[name="total_amount[]"]');
+
+        // Get values (or 0 if empty)
+        var qty = parseFloat(qtyInput.value) || 0;
+        var price = parseFloat(priceInput.value) || 0;
+        
+        // Calculate
+        var total = qty * price;
+        
+        // Set the total field
+        totalInput.value = total.toFixed(2);
+    }
+
+    // 3. Loop through ALL rows to calculate Grand Total
+    function calculateGrandTotal() {
+        var grandTotal = 0;
+        // Get all "total_amount" boxes
+        var allTotals = document.getElementsByName('total_amount[]');
+
+        for (var i = 0; i < allTotals.length; i++) {
+            grandTotal += parseFloat(allTotals[i].value) || 0;
+        }
+
+        document.getElementById('grandTotal').value = grandTotal.toFixed(2);
+    }
+
+    // 4. Add New Item Row
+    function addItem() {
+        var table = document.getElementById("itemsTable").getElementsByTagName('tbody')[0];
+        var newRow = table.insertRow();
+        newRow.innerHTML = `
+            <td><input type="text" name="hs_code[]"></td>
+            <td><input type="text" name="product_name[]"></td>
+            <td><input type="number" step="0.01" name="quantity[]" class="qty"></td>
+            <td><input type="number" step="0.01" name="unit_price[]" class="price"></td>
+            <td>
+                <input type="number" step="0.01" name="total_amount[]" class="total" readonly tabindex="-1"
+                       style="background-color: #eee; cursor: not-allowed;">
+            </td>
+        `;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        var today = new Date().toISOString().split('T')[0];
+        document.getElementById("datePicker").value = today;
+    });
+</script>
+{% endblock %}

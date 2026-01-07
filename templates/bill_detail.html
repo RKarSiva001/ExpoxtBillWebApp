@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<a href="{{ url_for('view_bills') }}" style="color: gray; text-decoration: none;">&larr; Back to Register</a>
+
+<div style="background: #eef2f3; padding: 20px; border-radius: 8px; margin-top: 2px;">
+    <h2 style="margin-top: 0; color: var(--primary-color);">SB: {{ bill.sb_number }}</h2>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+            <strong>Exporter:</strong> {{ bill.exporter_name }}<br>
+            <strong>IEC Code:</strong> {{ bill.iec_code }}<br>
+            <strong>Consignee:</strong> {{ bill.consignee_name }}
+        </div>
+        <div>
+            <strong>Invoice No:</strong> {{ bill.invoice_number }}<br>
+            <strong>Port:</strong> {{ bill.port_of_loading }} to {{ bill.port_of_discharge }}<br>
+            <strong>Total FOB:</strong> {{ bill.currency }} {{ bill.total_fob_value }}
+        </div>
+    </div>
+</div>
+
+<div style="display: flex; justify-content: flex-end; gap: 10px; margin: 20px 0;">
+    <a href="{{ url_for('export_bill', id=bill.id) }}" class="btn" style="background-color: #27ae60;">
+        <i class="fas fa-file-excel"></i> Excel
+    </a>
+    
+    <a href="{{ url_for('export_json', id=bill.id) }}" class="btn" style="background-color: #f39c12;">
+        <i class="fas fa-file-code"></i> JSON
+    </a>
+</div>
+
+<h3>Items List</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>HS Code</th>
+            <th>Product Name</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in bill.items %}
+        <tr>
+            <td>{{ item.hs_code }}</td>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ item.total_amount }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

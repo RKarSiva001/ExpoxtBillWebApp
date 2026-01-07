@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2>Edit Shipping Bill</h2>
+
+<form method="POST">
+    <div class="form-grid">
+        <div class="form-group">
+            <label>SB Number</label>
+            <input type="text" name="sb_number" value="{{ bill.sb_number }}" required>
+        </div>
+        <div class="form-group">
+            <label>Exporter Name</label>
+            <input type="text" name="exporter_name" value="{{ bill.exporter_name }}" required>
+        </div>
+        <div class="form-group">
+            <label>IEC Code</label>
+            <input type="text" name="iec_code" value="{{ bill.iec_code }}">
+        </div>
+        </div>
+
+    <h3>Product Details</h3>
+    <table id="itemsTable">
+        <thead>
+            <tr>
+                <th>HS Code</th>
+                <th>Product Name</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in bill.items %}
+            <tr>
+                <td><input type="text" name="hs_code[]" value="{{ item.hs_code }}"></td>
+                <td><input type="text" name="product_name[]" value="{{ item.product_name }}"></td>
+                <td><input type="number" step="0.01" name="quantity[]" value="{{ item.quantity }}"></td>
+                <td><input type="number" step="0.01" name="unit_price[]" value="{{ item.unit_price }}"></td>
+                <td><input type="number" step="0.01" name="total_amount[]" value="{{ item.total_amount }}"></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="margin-top: 10px;">
+        <button type="button" class="btn" style="background:#7f8c8d" onclick="addItem()">+ Add Item</button>
+        <button type="submit" class="btn">Update Bill</button>
+    </div>
+</form>
+
+<script>
+    function addItem() {
+        var table = document.getElementById("itemsTable").getElementsByTagName('tbody')[0];
+        var newRow = table.insertRow();
+        newRow.innerHTML = `
+            <td><input type="text" name="hs_code[]"></td>
+            <td><input type="text" name="product_name[]"></td>
+            <td><input type="number" step="0.01" name="quantity[]"></td>
+            <td><input type="number" step="0.01" name="unit_price[]"></td>
+            <td><input type="number" step="0.01" name="total_amount[]"></td>
+        `;
+    }
+</script>
+{% endblock %}
